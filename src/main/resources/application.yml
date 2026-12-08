@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: distributed-job-engine
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/jobs}
+    username: ${DATABASE_USER:jobs}
+    password: ${DATABASE_PASSWORD:jobs}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 5s
+  flyway:
+    enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  lifecycle:
+    timeout-per-shutdown-phase: 40s
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+jobs:
+  node-id: ${NODE_ID:${HOSTNAME:local}}
+  redis-key-prefix: jobs
+  default-max-attempts: 3
+  worker:
+    enabled: ${WORKER_ENABLED:true}
+    threads: ${WORKER_THREADS:4}
+    poll-timeout: 1s
+    shutdown-grace: 30s
+  retry:
+    base: 1s
+    max: 5m
+    jitter: 0.2
+  maintenance:
+    running-lease: 10m
+    orphan-grace: 30s
+    promote-interval-ms: 500
+    reap-interval-ms: 15000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
